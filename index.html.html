@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>典藏家"原" ｜ 文獻圖書館</title>
+
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 載入 Google Fonts：Noto Serif TC（襯線標題）與 Noto Sans TC（無襯線內文） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- 自訂 Tailwind 主題色彩與字體 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#F7F5F0',      // 溫潤米白紙感背景
+            card: '#FFFFFF',       // 純白卡片
+            borderline: '#E6E2DA', // 極細邊框
+            sage: '#5B7065',       // 莫蘭迪鼠尾草綠（主色）
+            'sage-dark': '#475950',
+            'sage-light': '#EEF1EF',
+            taupe: '#8C7A6B',      // 暖灰棕（輔助色）
+            ink: '#2C302E',        // 深炭灰文字
+            muted: '#5C635E',      // 中灰文字
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          boxShadow: {
+            soft: '0 2px 12px rgba(44, 48, 46, 0.04)',
+            hover: '0 10px 28px rgba(44, 48, 46, 0.08)',
+            drawer: '-8px 0 32px rgba(44, 48, 46, 0.12)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* 基礎設定與微質感紙紋 */
+    body {
+      background-color: #F7F5F0;
+      color: #2C302E;
+      font-family: 'Noto Sans TC', sans-serif;
+      line-height: 1.65;
+      background-image: radial-gradient(rgba(91, 112, 101, 0.045) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+
+    /* 多行文字截斷 */
+    .line-clamp-1 {
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 側邊抽屜動畫 */
+    .drawer-panel {
+      transform: translateX(100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .drawer-panel.is-open {
+      transform: translateX(0);
+    }
+    .drawer-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Toast 提示動畫 */
+    .toast-msg {
+      transform: translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+    .toast-msg.is-show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* 隱藏水平捲軸但保留滑動能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 紙感骨架屏微光動畫 */
+    @keyframes paperPulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
+    }
+    .skeleton-pulse {
+      animation: paperPulse 1.6s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-sage/20 selection:text-ink">
+
+  <!-- ==================== 頂部導覽與搜尋區 ==================== -->
+  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur-md border-b border-borderline">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+        <!-- 左側：網站標題 -->
+        <a href="#" id="resetAllBtn" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 rounded-lg bg-sage text-white flex items-center justify-center shadow-sm group-hover:bg-sage-dark transition-colors">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-serif text-xl font-semibold tracking-wide text-ink leading-tight">
+              <span id="headerTitle">典藏家"原"</span>
+              <span id="headerDivider" class="text-taupe font-normal mx-0.5">｜</span>
+              <span id="headerSuffix">文獻圖書館</span>
+            </h1>
+            <p id="headerSubtitle" class="text-xs text-muted tracking-wider mt-0.5">原住民族住宅資源及政策文獻資料庫</p>
+          </div>
+        </a>
+
+        <!-- 中間與右側：搜尋框 ＋ 訪客本地收藏清單按鈕 -->
+        <div class="flex items-center gap-3 w-full md:w-auto md:flex-1 md:max-w-xl md:justify-end">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="搜尋標題、作者、摘要或標籤..."
+              class="w-full pl-10 pr-9 py-2.5 bg-white border border-borderline rounded-xl text-sm text-ink placeholder:text-muted/70 focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage transition-all shadow-sm"
+            />
+            <button
+              id="clearSearchBtn"
+              aria-label="清除搜尋"
+              class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-ink transition-colors"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 收藏清單篩選按鈕 -->
+          <button
+            id="bookmarkFilterBtn"
+            type="button"
+            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-borderline bg-white text-sm text-ink hover:border-sage hover:text-sage transition-all shadow-sm"
+            title="檢視已收藏文獻"
+          >
+            <svg id="bookmarkFilterIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+            </svg>
+            <span class="hidden sm:inline font-medium">收藏</span>
+            <span id="bookmarkCount" class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs rounded-full bg-sage-light text-sage font-medium">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容區 ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- 篩選與排序工具列 -->
+    <section class="bg-white/80 backdrop-blur-sm border border-borderline rounded-2xl p-4 sm:p-5 mb-6 shadow-soft">
+
+      <!-- 第一列：主題標籤膠囊快選（動態生成） -->
+      <div class="flex items-start sm:items-center gap-3 pb-4 border-b border-borderline/70">
+        <span class="text-xs font-medium text-muted tracking-wider shrink-0 pt-1.5 sm:pt-0">主題</span>
+        <div id="tagFilters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap">
+          <!-- 由 JavaScript 動態生成 -->
+        </div>
+      </div>
+
+      <!-- 第二列：年份篩選 ＋ 排序 ＋ 檢視模式切換 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- 年份篩選（動態生成） -->
+          <div class="flex items-center gap-2">
+            <label for="yearFilter" class="text-xs font-medium text-muted">年份</label>
+            <select
+              id="yearFilter"
+              class="px-3 py-1.5 bg-paper border border-borderline rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage cursor-pointer"
+            >
+              <option value="all">全部年份</option>
+            </select>
+          </div>
+
+          <!-- 排序方式 -->
+          <div class="flex items-center gap-2">
+            <label for="sortSelect" class="text-xs font-medium text-muted">排序</label>
+            <select
+              id="sortSelect"
+              class="px-3 py-1.5 bg-paper border border-borderline rounded-lg text-sm text-ink focus:outline-none focus:ring-2 focus:ring-sage/30 focus:border-sage cursor-pointer"
+            >
+              <option value="year-desc">年份：由新到舊</option>
+              <option value="year-asc">年份：由舊到新</option>
+              <option value="title-asc">標題：依筆劃 / 字母</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 右側：結果計數 ＋ 檢視模式切換鈕 -->
+        <div class="flex items-center gap-3 ml-auto">
+          <span id="resultCount" class="text-xs text-muted">載入中...</span>
+
+          <div class="inline-flex items-center p-1 bg-paper border border-borderline rounded-xl" role="group" aria-label="檢視模式切換">
+            <button
+              id="listViewBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+              title="橫式列表檢視"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+              </svg>
+              <span class="hidden sm:inline">橫式</span>
+            </button>
+            <button
+              id="gridViewBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
+              title="網格卡片檢視"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+              <span class="hidden sm:inline">網格</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 紙感骨架屏（載入 Google 試算表時顯示） -->
+    <section id="loadingSkeleton" class="hidden flex-col gap-4" aria-label="正在載入文獻資料">
+      <div class="bg-card border border-borderline rounded-2xl overflow-hidden shadow-soft flex flex-col sm:flex-row skeleton-pulse">
+        <div class="w-full sm:w-[28%] sm:min-w-[210px] h-40 sm:h-48 bg-borderline/60"></div>
+        <div class="flex-1 p-5 sm:p-6 space-y-3">
+          <div class="h-3 w-24 rounded bg-borderline/70"></div>
+          <div class="h-5 w-3/4 rounded bg-borderline/80"></div>
+          <div class="h-3 w-1/2 rounded bg-borderline/60"></div>
+          <div class="space-y-2 pt-2">
+            <div class="h-3 w-full rounded bg-borderline/50"></div>
+            <div class="h-3 w-5/6 rounded bg-borderline/50"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-card border border-borderline rounded-2xl overflow-hidden shadow-soft flex flex-col sm:flex-row skeleton-pulse">
+        <div class="w-full sm:w-[28%] sm:min-w-[210px] h-40 sm:h-48 bg-borderline/60"></div>
+        <div class="flex-1 p-5 sm:p-6 space-y-3">
+          <div class="h-3 w-20 rounded bg-borderline/70"></div>
+          <div class="h-5 w-2/3 rounded bg-borderline/80"></div>
+          <div class="h-3 w-2/5 rounded bg-borderline/60"></div>
+          <div class="space-y-2 pt-2">
+            <div class="h-3 w-full rounded bg-borderline/50"></div>
+            <div class="h-3 w-4/5 rounded bg-borderline/50"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 載入失敗錯誤提示狀態 -->
+    <section id="errorState" class="hidden text-center py-16 px-6 bg-white/80 border border-borderline rounded-2xl shadow-soft">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-taupe/15 text-taupe flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+      </div>
+      <h3 class="font-serif text-lg font-medium text-ink mb-1.5">無法載入文獻資料庫</h3>
+      <p id="errorMessage" class="text-sm text-muted max-w-md mx-auto mb-6">
+        連線至試算表資料來源時發生問題，請確認網路狀態或稍後再試。
+      </p>
+      <button
+        id="retryFetchBtn"
+        type="button"
+        class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage-dark transition-colors shadow-sm"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+        </svg>
+        <span>重新載入</span>
+      </button>
+    </section>
+
+    <!-- 文獻列表 / 網格容器 -->
+    <section id="articlesContainer" aria-live="polite">
+      <!-- 由 JavaScript 動態渲染 -->
+    </section>
+
+    <!-- 無符合結果時的空狀態 -->
+    <div id="emptyState" class="hidden text-center py-20 px-4 bg-white/60 border border-dashed border-borderline rounded-2xl">
+      <div class="w-12 h-12 mx-auto mb-4 rounded-full bg-sage-light text-sage flex items-center justify-center">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+      </div>
+      <h3 class="font-serif text-lg font-medium text-ink mb-1">找不到符合條件的文獻</h3>
+      <p class="text-sm text-muted mb-5">試著放寬關鍵字、年份或主題標籤，或回到全部文獻檢視。</p>
+      <button
+        id="emptyResetBtn"
+        type="button"
+        class="px-4 py-2 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage-dark transition-colors shadow-sm"
+      >
+        重置所有篩選條件
+      </button>
+    </div>
+  </main>
+
+  <!-- ==================== 頁尾資訊區 ==================== -->
+  <footer class="border-t border-borderline bg-white/75 backdrop-blur-sm mt-16">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-8 border-b border-borderline/80">
+
+        <!-- 欄位一：關於本資料庫與維護單位 -->
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-sage text-white flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+              </svg>
+            </div>
+            <p id="footerTextEl" class="font-serif text-base font-semibold text-ink tracking-wide">典藏家"原" ｜ 文獻圖書館</p>
+          </div>
+          <p id="footerAboutEl" class="text-xs sm:text-[13px] text-muted leading-relaxed">
+            本資料庫蒐集國內、外有關住宅政策、原住民社會住宅及社福資源融合、災後重建等相關文獻、期刊或報導內容，提供研究者、實務工作者與關心議題之大眾便捷的檢索與閱讀入口。
+          </p>
+          <div class="space-y-1 text-xs text-taupe font-medium">
+            <p id="footerHostEl">主辦單位：原住民族委員會</p>
+            <p id="footerContractorEl">承辦單位：安磊諮詢顧問有限公司</p>
+          </div>
+        </div>
+
+        <!-- 欄位二：相關資源與快速導覽 -->
+        <div class="md:col-span-3 space-y-3">
+          <h3 class="text-xs font-semibold tracking-widest text-ink uppercase">相關資源與導覽</h3>
+          <ul id="footerLinksList" class="space-y-2 text-xs sm:text-[13px] text-muted">
+            <!-- 由 JavaScript 依 SITE_CONFIG 動態渲染 -->
+          </ul>
+        </div>
+
+        <!-- 欄位三：聯絡方式與著作權聲明 -->
+        <div class="md:col-span-4 space-y-3">
+          <h3 class="text-xs font-semibold tracking-widest text-ink uppercase">聯絡我們</h3>
+          <div class="space-y-1.5 text-xs sm:text-[13px] text-muted">
+            <p id="footerEmailRow" class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-sage shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+              </svg>
+              <a id="footerEmailLink" href="mailto:advisor@uranchor.com" class="hover:text-sage transition-colors break-all">advisor@uranchor.com</a>
+            </p>
+            <p id="footerDisclaimerEl" class="text-xs text-muted/90 leading-relaxed pt-1">
+              本網站收錄之文獻摘要與連結僅供學術研究、政策參考與公共閱覽之用，各篇著作權均歸原著作人或出版單位所有；如有授權疑慮、勘誤或建議收錄，歡迎來信聯繫。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最底部版權列與回到頂部 -->
+      <div class="pt-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+        <p id="footerCopyrightEl">© 2026 典藏家"原" ｜ 文獻圖書館. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <button
+            id="scrollToTopBtn"
+            type="button"
+            class="inline-flex items-center gap-1 text-sage hover:text-sage-dark font-medium transition-colors"
+          >
+            <span>回到頂部</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== 側邊預覽視窗（Drawer） ==================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-40 bg-ink/30 backdrop-blur-[2px]"></div>
+
+  <aside
+    id="drawerPanel"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="drawerTitle"
+    class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-full max-w-xl bg-paper shadow-drawer flex flex-col border-l border-borderline"
+  >
+    <!-- 抽屜頂部列 -->
+    <div class="flex items-center justify-between px-6 py-4 bg-white border-b border-borderline">
+      <div class="flex items-center gap-2 text-xs text-muted">
+        <span id="drawerType" class="px-2.5 py-0.5 rounded-full bg-sage-light text-sage font-medium">期刊論文</span>
+        <span>•</span>
+        <span id="drawerYear" class="font-medium text-ink">2026</span>
+      </div>
+      <button
+        id="closeDrawerBtn"
+        type="button"
+        aria-label="關閉預覽視窗"
+        class="p-2 rounded-lg text-muted hover:text-ink hover:bg-paper transition-colors"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- 抽屜捲動內容區 -->
+    <div class="flex-1 overflow-y-auto px-6 py-6 space-y-6">
+      <!-- 封面預覽條 -->
+      <div id="drawerCover" class="w-full h-40 rounded-2xl overflow-hidden shadow-soft border border-borderline/60"></div>
+
+      <!-- 標題與作者 -->
+      <div>
+        <h2 id="drawerTitle" class="font-serif text-2xl font-semibold text-ink leading-snug mb-3"></h2>
+        <div class="space-y-1.5 text-sm text-muted bg-white p-4 rounded-xl border border-borderline">
+          <p><span class="text-taupe font-medium mr-2">作者</span><span id="drawerAuthors" class="text-ink"></span></p>
+          <p><span class="text-taupe font-medium mr-2">年份</span><span id="drawerMetaYear" class="text-ink"></span></p>
+          <p id="drawerSourceRow"><span class="text-taupe font-medium mr-2">來源</span><span id="drawerSource"></span></p>
+        </div>
+      </div>
+
+      <!-- 完整摘要 -->
+      <div>
+        <h3 class="text-xs font-semibold tracking-widest text-taupe uppercase mb-2.5">摘要內容</h3>
+        <p id="drawerAbstract" class="text-[15px] text-ink/90 leading-[1.8] whitespace-pre-line text-justify"></p>
+      </div>
+
+      <!-- 關鍵字標籤 -->
+      <div>
+        <h3 class="text-xs font-semibold tracking-widest text-taupe uppercase mb-2.5">關鍵字標籤</h3>
+        <div id="drawerTags" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 查看文獻連結區塊 -->
+      <div class="bg-white rounded-2xl border border-borderline p-4 shadow-soft">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-xs font-semibold tracking-widest text-taupe uppercase">查看文獻連結</h3>
+          <button
+            id="copyPdfUrlBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sage text-white text-xs font-medium hover:bg-sage-dark transition-colors shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+            </svg>
+            <span id="copyPdfBtnText">複製網址</span>
+          </button>
+        </div>
+        <div
+          id="pdfLinkBox"
+          class="text-xs sm:text-[13px] text-ink/85 bg-paper/70 border border-borderline/80 rounded-xl p-3.5 leading-relaxed break-all select-all"
+        ></div>
+      </div>
+    </div>
+
+    <!-- 抽屜底部操作列 -->
+    <div class="px-6 py-4 bg-white border-t border-borderline flex items-center justify-between gap-3">
+      <button
+        id="drawerBookmarkBtn"
+        type="button"
+        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-borderline text-sm font-medium text-ink hover:border-sage hover:text-sage transition-all"
+      >
+        <svg id="drawerBookmarkIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+        </svg>
+        <span id="drawerBookmarkText">加入收藏</span>
+      </button>
+
+      <button
+        id="drawerDownloadBtn"
+        type="button"
+        class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage-dark transition-all shadow-sm"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+        </svg>
+        <span id="drawerDownloadText">檢視 / 下載 PDF 全文</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- 輕量提示訊息（Toast） -->
+  <div
+    id="toast"
+    role="status"
+    class="toast-msg fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-4 py-2.5 rounded-xl bg-ink text-white text-sm shadow-lg flex items-center gap-2"
+  >
+    <svg class="w-4 h-4 text-[#A9C4B4]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+    </svg>
+    <span id="toastText">已複製！</span>
+  </div>
+
+  <!-- ==================== JavaScript 設定與核心邏輯 ==================== -->
+  <script>
+    /**
+     * =========================================================================
+     * 【網站設定區 SITE_CONFIG】— 管理者只需修改此區塊即可串接 Google 試算表
+     * =========================================================================
+     * 串接步驟：
+     * 1. 在 Google 試算表建立欄位（支援中文或英文表頭）：
+     *    編號 | 標題 | 作者 | 年份 | 類型 | 來源 | 主要主題 | 關鍵字標籤 | 摘要 | PDF連結 | 封面圖片網址 | 狀態
+     * 2. 點選試算表左上角「檔案」→「共用」→「發佈到網路」。
+     * 3. 選擇要公開的工作表，格式選擇「逗號分隔值 (.csv)」，點擊「發佈」。
+     * 4. 複製產生的網址，貼到下方的 `sheetCsvUrl` 引號內即可完成串接！
+     *    （若試算表「狀態」欄填寫「草稿」或「隱藏」，該列將不會顯示於公開網頁）
+     */
+    const SITE_CONFIG = {
+      // Google 試算表發佈的 CSV 連結（留空時將自動載入內建 8 篇範例資料）
+      sheetCsvUrl: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQuCG0k78dpjtat8PAGxs6gcOR5_tAkguSEvQhvRhh3mYUlM5VyvJBGVtXO9eG9ahuHsNf0p4Jxeqar/pub?gid=1116998790&single=true&output=csv',
+
+      // 網站主標題與次標題
+      siteTitle: '典藏家"原"',
+      siteTitleSuffix: '文獻圖書館',
+
+      // 標題下方的簡短說明
+      siteSubtitle: '原住民族住宅資源及政策文獻資料庫',
+
+      // 頁尾資訊設定（可自由修改為您的實際聯絡資訊與連結）
+      footerText: '典藏家"原" ｜ 文獻圖書館',
+      footerAbout: '本資料庫蒐集國內、外有關住宅政策、原住民社會住宅及社福資源融合、災後重建等相關文獻、期刊或報導內容，提供研究者、實務工作者與關心議題之大眾便捷的檢索與閱讀入口。',
+      footerHost: '主辦單位：原住民族委員會',
+      footerContractor: '承辦單位：安磊諮詢顧問有限公司',
+      footerEmail: 'advisor@uranchor.com',
+      footerDisclaimer: '本網站收錄之文獻摘要與連結僅供學術研究、政策參考與公共閱覽之用，各篇著作權均歸原著作人或出版單位所有；如有授權疑慮、勘誤或建議收錄，歡迎來信聯繫。',
+      footerCopyright: '© 2026 典藏家"原" ｜ 文獻圖書館. All rights reserved.',
+      footerLinks: [
+        { label: '原住民族委員會', url: 'https://www.cip.gov.tw/' },
+        { label: '內政部國土管理署', url: 'https://www.nlma.gov.tw/' },
+        { label: '推薦收錄 / 問題回報', url: '#' }
+      ],
+
+      // 當 sheetCsvUrl 留空時，是否啟用內建 8 篇範例資料方便預覽
+      enableDemoFallback: true
+    };
+
+    // =========================================================================
+    // 1. 內建 8 筆繁體中文範例資料（當 sheetCsvUrl 留空時使用）
+    // =========================================================================
+    const DEMO_ARTICLES = [
+      {
+        id: 'art-01',
+        title: '從社會住宅政策看高齡化社區的共居空間設計與日常互動',
+        authors: ['林書妍', '陳冠宇'],
+        year: 2026,
+        type: '期刊論文',
+        source: '都市與計劃學報，第53卷第1期，頁1–28',
+        primaryTag: '社會住宅',
+        tags: ['社會住宅', '空間規劃', '高齡共居'],
+        abstract: '隨著臺灣邁入超高齡社會，傳統僅著重於居住單位供給的社會住宅模式已難以回應長者孤獨感與照護支持的需求。本研究針對雙北地區三處新建社會住宅進行田野訪談與行為觀察，分析公共交誼廳、屋頂農園與半戶外廊道等共享空間的使用頻率與互動型態。研究發現，當空間具備低門檻的視覺通透性，並結合日常動線中的停留節點時，能有效促進跨世代鄰里之間的非正式交流與互助網絡。文末提出兼顧隱私與連結的共居空間設計原則，供後續社宅規劃參考。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-02',
+        title: '莫拉克風災後永久屋聚落的文化地景轉譯與居住權再思考',
+        authors: ['巴拉諾・卡勒', '王明志'],
+        year: 2025,
+        type: '專書論文',
+        source: '南島空間與當代治理，頁114–149，山林出版',
+        primaryTag: '原住民居住權',
+        tags: ['原住民居住權', '災後重建', '文化地景'],
+        abstract: '災後永久屋政策常以快速安置與標準化建築為核心，卻往往忽略原住民族部落原有的社會階層、家屋儀式與土地倫理。本研究以南部兩處遷村聚落為個案，透過長達兩年的參與式觀察與口述歷史蒐集，探討族人如何透過庭院植栽、石板拼貼、祖靈屋再現與空間增改建，將均質化的安置住宅轉化為具歸屬感的文化地景。本文主張，原住民居住權不應僅止於遮風避雨的硬體配置，更須保障其在空間實踐與治理上的主體性。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-03',
+        title: '參與式預算在農村再生計畫中的治理困境與培力機制',
+        authors: ['張雅婷', '吳宗翰', '黃美珍'],
+        year: 2025,
+        type: '研究報告',
+        source: '地方創生與農村政策研究中心年度報告',
+        primaryTag: '農村再生',
+        tags: ['農村再生', '空間規劃', '社區營造'],
+        abstract: '近年來地方政府積極將參與式預算導入農村再生計畫，期盼提升居民對公共空間改造的認同感。然而，實務執行上常面臨高齡居民資訊落差、提案高度集中於短期硬體修繕、以及青年返鄉者與既有地方派系意見分歧等困境。本研究比較中部四個示範社區的推動歷程，發現導入「駐村規劃師」作為中性轉譯角色，並搭配視覺化地圖工作坊，能顯著提升居民討論公共議題的深度，進而促成兼顧產業發展與生活品質的長期空間願景。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-04',
+        title: '災害韌性視角下的臨時避難空間彈性配置與社區動員模式',
+        authors: ['鄭家豪'],
+        year: 2024,
+        type: '學位論文',
+        source: '國立臺灣大學建築與城鄉研究所碩士論文',
+        primaryTag: '災後重建',
+        tags: ['災後重建', '空間規劃', '社區營造'],
+        abstract: '面對極端氣候引發的複合型災害，既有以學校活動中心與體育館為主的避難收容體系，常出現隱私不足、無障礙設施欠缺及物資動線混亂等問題。本研究結合空間句法分析與災害模擬演練，評估都會邊緣區公共設施於災前、災中與災後不同階段的轉用潛力。研究結果顯示，透過模組化隔屏設計、鄰近小型綠地的串聯，以及平時即運作的社區防災志工編組，能有效提升避難空間的心理安全感與自主應變韌性。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-05',
+        title: '租屋黑市之外：臺灣社會住宅包租代管政策的成效評估與制度挑戰',
+        authors: ['謝秉翰', '劉佳穎'],
+        year: 2024,
+        type: '期刊論文',
+        source: '住宅學報，第33卷第2期，頁45–76',
+        primaryTag: '社會住宅',
+        tags: ['社會住宅', '居住正義', '住宅政策'],
+        abstract: '包租代管被視為加速擴大社會住宅供給、減輕政府直接興建財政負擔的重要政策工具。本研究運用六都近五年的媒合統計資料，並深度訪談租賃業者、房東與弱勢房客，檢視該政策在租金負擔減輕、租屋品質保障及市場透明化方面的實際成效。研究指出，雖然誘稅減免確實吸引部分屋主加入，但高齡者與身心障礙者的「租屋歧視」仍普遍存在，建議政府進一步建立差異化補貼與風險分攤基金，以強化政策對弱勢族群的實質保護力。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-06',
+        title: '步行城市與街廓尺度的重構：臺北老舊住宅社區微型空間改造實踐',
+        authors: ['蘇柏廷'],
+        year: 2023,
+        type: '期刊論文',
+        source: '建築與環境設計評論，第18期，頁82–105',
+        primaryTag: '空間規劃',
+        tags: ['空間規劃', '社區營造'],
+        abstract: '在開發高度飽和的老舊住宅區，大規模都市更新往往耗時冗長且易引發社會衝突。相較之下，利用巷弄轉角、閒置畸零地與騎樓退縮空間進行的「針灸式」微型改造，能在短時間內顯著改善社區步行環境。本文記錄三個由居民與設計團隊共同執行的街角綠化與休憩座椅設置案例，分析其空間尺度、植栽配置與後續維護機制，證實小尺度的環境改善能有效活絡街道活力，並重建鄰里對公共場域的共同責任感。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-07',
+        title: '土地所有權與傳統領域的交錯：原住民族部落住宅興建的法制障礙探討',
+        authors: ['尤幹・達利', '周欣怡'],
+        year: 2022,
+        type: '期刊論文',
+        source: '臺灣原住民族研究學報，第12卷第4期，頁1–34',
+        primaryTag: '原住民居住權',
+        tags: ['原住民居住權', '居住正義', '住宅政策'],
+        abstract: '現行建築法規與土地使用管制體系，多以都市私有產權與單一家庭住宅為假設前提，導致原住民族部落在進行家屋修繕、擴建或集體住宅興建時，經常面臨林業用地與農牧用地變更困難、貸款抵押不足等結構性障礙。本研究梳理多起部落居住爭議案例，並比較紐西蘭與加拿大的原住民住宅土地信託機制，提出在臺灣現行法制架構下，建立兼具集體土地保障與彈性建管審查的部落居住權制度建議。',
+        pdfUrl: '',
+        coverUrl: ''
+      },
+      {
+        id: 'art-08',
+        title: '從閒置空間到風土客廳：東部農村老屋活化的營運模式與地方記憶保存',
+        authors: ['洪子晴', '賴文斌'],
+        year: 2021,
+        type: '專書論文',
+        source: '慢行與地方：臺灣農村空間轉譯實錄，頁203–238',
+        primaryTag: '農村再生',
+        tags: ['農村再生', '文化地景'],
+        abstract: '人口外移使得臺灣農村出現大量閒置的傳統土埆厝與木構老屋。本研究追蹤花東縱谷地區五個老屋活化團隊，觀察他們如何將原本頹敗的私領域空間，轉譯為結合地方物產展售、共食廚房與旅人交流的「風土客廳」。分析顯示，成功的老屋再生不僅在於建築修繕技藝的保存，更關鍵在於經營團隊能否與周邊農戶、工藝師建立互惠的微型經濟網絡，讓老屋成為凝聚地方認同與吸引青年回流的文化節點。',
+        pdfUrl: '',
+        coverUrl: ''
+      }
+    ];
+
+    // =========================================================================
+    // 2. 莫蘭迪色票與極簡幾何 SVG 封面庫（支援預設 5 主題與任意新增主題）
+    // =========================================================================
+    const MORANDI_PALETTES = [
+      { bg1: '#5B7065', bg2: '#7A8F83', accent: '#DCE4DF' }, // 鼠尾草綠
+      { bg1: '#8C7A6B', bg2: '#A89787', accent: '#EFEAE4' }, // 暖灰棕
+      { bg1: '#6D7B82', bg2: '#89989F', accent: '#E2E7EA' }, // 霧藍灰
+      { bg1: '#6B7763', bg2: '#88947F', accent: '#E4E9E0' }, // 橄欖灰
+      { bg1: '#7E8268', bg2: '#9BA086', accent: '#EAECE2' }, // 苔蘚米綠
+      { bg1: '#9A7B73', bg2: '#B59890', accent: '#F2E8E5' }, // 陶土粉灰
+      { bg1: '#596066', bg2: '#767E85', accent: '#E1E4E6' }, // 岩墨灰
+      { bg1: '#7A7280', bg2: '#968E9C', accent: '#EBE8EE' }  // 晨霧灰紫
+    ];
+
+    const GEOMETRIC_SVGS = [
+      // 0: 建築
+      `<rect x="28" y="34" width="38" height="72" rx="3" fill="currentColor" fill-opacity="0.18"/>
+       <rect x="74" y="18" width="46" height="88" rx="3" fill="currentColor" fill-opacity="0.28"/>
+       <rect x="128" y="48" width="34" height="58" rx="3" fill="currentColor" fill-opacity="0.16"/>
+       <rect x="84" y="32" width="8" height="8" rx="1" fill="currentColor" fill-opacity="0.5"/>
+       <rect x="102" y="32" width="8" height="8" rx="1" fill="currentColor" fill-opacity="0.5"/>
+       <rect x="84" y="48" width="8" height="8" rx="1" fill="currentColor" fill-opacity="0.5"/>
+       <rect x="102" y="48" width="8" height="8" rx="1" fill="currentColor" fill-opacity="0.5"/>`,
+      // 1: 山巒
+      `<path d="M20 100 L65 42 L110 100 Z" fill="currentColor" fill-opacity="0.2"/>
+       <path d="M70 100 L120 30 L170 100 Z" fill="currentColor" fill-opacity="0.28"/>
+       <circle cx="52" cy="30" r="10" fill="currentColor" fill-opacity="0.32"/>
+       <path d="M20 100 H170" stroke="currentColor" stroke-width="2" stroke-opacity="0.4"/>`,
+      // 2: 漣漪
+      `<circle cx="95" cy="58" r="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.32"/>
+       <circle cx="95" cy="58" r="20" fill="currentColor" fill-opacity="0.18"/>
+       <path d="M40 94 Q70 72 95 94 T150 94" fill="none" stroke="currentColor" stroke-width="2" stroke-opacity="0.38"/>`,
+      // 3: 網格
+      `<rect x="26" y="24" width="138" height="72" rx="4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3" stroke-dasharray="4 4"/>
+       <line x1="26" y1="60" x2="164" y2="60" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3"/>
+       <line x1="95" y1="24" x2="95" y2="96" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.3"/>
+       <circle cx="95" cy="60" r="12" fill="currentColor" fill-opacity="0.28"/>`,
+      // 4: 丘陵
+      `<path d="M20 82 Q60 52 100 82 T180 82 L180 120 L20 120 Z" fill="currentColor" fill-opacity="0.22"/>
+       <path d="M20 96 Q75 68 125 96 T180 96 L180 120 L20 120 Z" fill="currentColor" fill-opacity="0.3"/>
+       <circle cx="136" cy="34" r="12" fill="currentColor" fill-opacity="0.3"/>`,
+      // 5: 書頁
+      `<path d="M45 30 Q70 24 95 34 Q120 24 145 30 V88 Q120 82 95 92 Q70 82 45 88 Z" fill="currentColor" fill-opacity="0.22"/>
+       <line x1="95" y1="34" x2="95" y2="92" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.45"/>
+       <line x1="58" y1="48" x2="84" y2="50" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>
+       <line x1="58" y1="62" x2="84" y2="64" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>
+       <line x1="106" y1="50" x2="132" y2="48" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>
+       <line x1="106" y1="64" x2="132" y2="62" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.35"/>`
+    ];
+
+    // 預設 5 主題固定對應，其餘新主題則以雜湊值穩定指派莫蘭迪配色與圖樣
+    const PRESET_THEME_INDEX = {
+      '社會住宅': { p: 0, s: 0 },
+      '原住民居住權': { p: 1, s: 1 },
+      '災後重建': { p: 2, s: 2 },
+      '空間規劃': { p: 3, s: 3 },
+      '農村再生': { p: 4, s: 4 }
+    };
+
+    function getThemeStyle(primaryTag) {
+      const tag = (primaryTag || '未分類').trim();
+      if (PRESET_THEME_INDEX[tag]) {
+        const idx = PRESET_THEME_INDEX[tag];
+        return { ...MORANDI_PALETTES[idx.p], svg: GEOMETRIC_SVGS[idx.s] };
+      }
+      // 依據主題名稱產生穩定雜湊值，確保同一主題永遠對應同一組配色
+      let hash = 0;
+      for (let i = 0; i < tag.length; i++) {
+        hash = (hash * 31 + tag.charCodeAt(i)) >>> 0;
+      }
+      const pIdx = hash % MORANDI_PALETTES.length;
+      const sIdx = hash % GEOMETRIC_SVGS.length;
+      return { ...MORANDI_PALETTES[pIdx], svg: GEOMETRIC_SVGS[sIdx] };
+    }
+
+    // =========================================================================
+    // 3. RFC-4180 標準 CSV 解析器（支援引號內逗號、換行、雙引號跳脫與 BOM）
+    // =========================================================================
+    function parseCSV(text) {
+      // 移除 UTF-8 BOM
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+
+      for (let i = 0; i < cleanText.length; i++) {
+        const char = cleanText[i];
+        const next = cleanText[i + 1];
+
+        if (inQuotes) {
+          if (char === '"' && next === '"') {
+            field += '"';
+            i++; // 跳過跳脫的雙引號
+          } else if (char === '"') {
+            inQuotes = false;
+          } else {
+            field += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            row.push(field);
+            field = '';
+          } else if (char === '\r' && next === '\n') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+            i++;
+          } else if (char === '\n' || char === '\r') {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = '';
+          } else {
+            field += char;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter((r) => r.some((cell) => cell.trim() !== ''));
+    }
+
+    // 中英文欄位名稱對應表
+    const COLUMN_MAP = {
+      '編號': 'id', 'id': 'id',
+      '標題': 'title', 'title': 'title',
+      '作者': 'authors', 'authors': 'authors', 'author': 'authors',
+      '年份': 'year', 'year': 'year',
+      '類型': 'type', 'type': 'type',
+      '來源': 'source', 'source': 'source',
+      '主要主題': 'primaryTag', '主主題': 'primaryTag', 'primarytag': 'primaryTag', 'category': 'primaryTag',
+      '關鍵字標籤': 'tags', '標籤': 'tags', '關鍵字': 'tags', 'tags': 'tags',
+      '摘要': 'abstract', 'abstract': 'abstract',
+      'pdf連結': 'pdfUrl', 'pdf': 'pdfUrl', 'pdfurl': 'pdfUrl', '全文連結': 'pdfUrl', 'url': 'pdfUrl',
+      '封面圖片網址': 'coverUrl', '封面圖片': 'coverUrl', 'coverurl': 'coverUrl', 'cover': 'coverUrl',
+      '狀態': 'status', 'status': 'status'
+    };
+
+    // 判斷該列是否為公開狀態
+    function isPublishedStatus(statusValue) {
+      const val = (statusValue || '').trim().toLowerCase();
+      if (!val) return true; // 留白預設公開
+      return ['公開', 'published', 'public', 'true', '1', '顯示', 'yes'].includes(val);
+    }
+
+    // 將 CSV 解析結果轉換為文獻物件陣列
+    function csvToArticles(csvText) {
+      const rows = parseCSV(csvText);
+      if (rows.length < 2) return [];
+
+      const headers = rows[0].map((h) => {
+        const key = h.trim().toLowerCase().replace(/\s+/g, '');
+        return COLUMN_MAP[key] || null;
+      });
+
+      const articles = [];
+
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
+        const raw = {};
+        headers.forEach((fieldKey, idx) => {
+          if (fieldKey) raw[fieldKey] = (cols[idx] || '').trim();
+        });
+
+        // 跳過無標題的空列
+        if (!raw.title) continue;
+
+        // 草稿控制機制：僅顯示公開狀態
+        if (!isPublishedStatus(raw.status)) continue;
+
+        const authors = raw.authors
+          ? raw.authors.split(/[、,，;；]/).map((s) => s.trim()).filter(Boolean)
+          : ['未註明作者'];
+
+        const parsedTags = raw.tags
+          ? raw.tags.split(/[、,，;；#]/).map((s) => s.trim()).filter(Boolean)
+          : [];
+
+        const primaryTag = raw.primaryTag || parsedTags[0] || '未分類';
+        const mergedTags = [...new Set([primaryTag, ...parsedTags])];
+
+        const parsedYear = parseInt(raw.year, 10);
+
+        articles.push({
+          id: raw.id || `sheet-row-${i}`,
+          title: raw.title,
+          authors,
+          year: isNaN(parsedYear) ? '' : parsedYear,
+          type: raw.type || '文獻',
+          source: raw.source || '',
+          primaryTag,
+          tags: mergedTags,
+          abstract: raw.abstract || '',
+          pdfUrl: raw.pdfUrl || '',
+          coverUrl: raw.coverUrl || ''
+        });
+      }
+
+      return articles;
+    }
+
+    // =========================================================================
+    // 4. 應用程式狀態管理（訪客本地收藏存於 localStorage）
+    // =========================================================================
+    const BOOKMARK_STORAGE_KEY = 'reading_room_public_bookmarks_v1';
+
+    const state = {
+      articles: [],
+      searchQuery: '',
+      selectedTag: '全部主題',
+      selectedYear: 'all',
+      sortBy: 'year-desc',
+      viewMode: 'list', // 'list' | 'grid'
+      onlyBookmarked: false,
+      bookmarks: new Set(),
+      activeArticleId: null
+    };
+
+    try {
+      const saved = localStorage.getItem(BOOKMARK_STORAGE_KEY);
+      if (saved) state.bookmarks = new Set(JSON.parse(saved));
+    } catch (_) {}
+
+    function saveBookmarks() {
+      try {
+        localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify([...state.bookmarks]));
+      } catch (_) {}
+    }
+
+    // =========================================================================
+    // 5. DOM 元素參考
+    // =========================================================================
+    const els = {
+      headerTitle: document.getElementById('headerTitle'),
+      headerDivider: document.getElementById('headerDivider'),
+      headerSuffix: document.getElementById('headerSuffix'),
+      headerSubtitle: document.getElementById('headerSubtitle'),
+      footerTextEl: document.getElementById('footerTextEl'),
+      footerAboutEl: document.getElementById('footerAboutEl'),
+      footerHostEl: document.getElementById('footerHostEl'),
+      footerContractorEl: document.getElementById('footerContractorEl'),
+      footerLinksList: document.getElementById('footerLinksList'),
+      footerEmailRow: document.getElementById('footerEmailRow'),
+      footerEmailLink: document.getElementById('footerEmailLink'),
+      footerDisclaimerEl: document.getElementById('footerDisclaimerEl'),
+      footerCopyrightEl: document.getElementById('footerCopyrightEl'),
+      scrollToTopBtn: document.getElementById('scrollToTopBtn'),
+      searchInput: document.getElementById('searchInput'),
+      clearSearchBtn: document.getElementById('clearSearchBtn'),
+      bookmarkFilterBtn: document.getElementById('bookmarkFilterBtn'),
+      bookmarkFilterIcon: document.getElementById('bookmarkFilterIcon'),
+      bookmarkCount: document.getElementById('bookmarkCount'),
+      tagFilters: document.getElementById('tagFilters'),
+      yearFilter: document.getElementById('yearFilter'),
+      sortSelect: document.getElementById('sortSelect'),
+      resultCount: document.getElementById('resultCount'),
+      listViewBtn: document.getElementById('listViewBtn'),
+      gridViewBtn: document.getElementById('gridViewBtn'),
+      loadingSkeleton: document.getElementById('loadingSkeleton'),
+      errorState: document.getElementById('errorState'),
+      errorMessage: document.getElementById('errorMessage'),
+      retryFetchBtn: document.getElementById('retryFetchBtn'),
+      articlesContainer: document.getElementById('articlesContainer'),
+      emptyState: document.getElementById('emptyState'),
+      emptyResetBtn: document.getElementById('emptyResetBtn'),
+      resetAllBtn: document.getElementById('resetAllBtn'),
+      // Drawer
+      drawerBackdrop: document.getElementById('drawerBackdrop'),
+      drawerPanel: document.getElementById('drawerPanel'),
+      closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+      drawerCover: document.getElementById('drawerCover'),
+      drawerType: document.getElementById('drawerType'),
+      drawerYear: document.getElementById('drawerYear'),
+      drawerTitle: document.getElementById('drawerTitle'),
+      drawerAuthors: document.getElementById('drawerAuthors'),
+      drawerMetaYear: document.getElementById('drawerMetaYear'),
+      drawerSourceRow: document.getElementById('drawerSourceRow'),
+      drawerSource: document.getElementById('drawerSource'),
+      drawerAbstract: document.getElementById('drawerAbstract'),
+      drawerTags: document.getElementById('drawerTags'),
+      pdfLinkBox: document.getElementById('pdfLinkBox'),
+      copyPdfUrlBtn: document.getElementById('copyPdfUrlBtn'),
+      copyPdfBtnText: document.getElementById('copyPdfBtnText'),
+      drawerBookmarkBtn: document.getElementById('drawerBookmarkBtn'),
+      drawerBookmarkIcon: document.getElementById('drawerBookmarkIcon'),
+      drawerBookmarkText: document.getElementById('drawerBookmarkText'),
+      drawerDownloadBtn: document.getElementById('drawerDownloadBtn'),
+      drawerDownloadText: document.getElementById('drawerDownloadText'),
+      // Toast
+      toast: document.getElementById('toast'),
+      toastText: document.getElementById('toastText'),
+    };
+
+    // =========================================================================
+    // 6. 輔助函式
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      els.toastText.textContent = message;
+      els.toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove('is-show');
+      }, 2400);
+    }
+
+    // 套用網站基本設定
+    function applySiteConfig() {
+      const {
+        siteTitle,
+        siteTitleSuffix,
+        siteSubtitle,
+        footerText,
+        footerAbout,
+        footerHost,
+        footerContractor,
+        footerEmail,
+        footerDisclaimer,
+        footerCopyright,
+        footerLinks
+      } = SITE_CONFIG;
+
+      els.headerTitle.textContent = siteTitle || '閱覽室';
+      els.headerSuffix.textContent = siteTitleSuffix || '';
+      els.headerDivider.classList.toggle('hidden', !siteTitleSuffix);
+      els.headerSubtitle.textContent = siteSubtitle || '';
+      els.footerTextEl.textContent = footerText || siteTitle;
+      document.title = siteTitleSuffix ? `${siteTitle} ｜ ${siteTitleSuffix}` : siteTitle;
+
+      // 頁尾擴充資訊
+      if (els.footerAboutEl) els.footerAboutEl.textContent = footerAbout || '';
+      if (els.footerHostEl) {
+        els.footerHostEl.textContent = footerHost || '';
+        els.footerHostEl.classList.toggle('hidden', !footerHost);
+      }
+      if (els.footerContractorEl) {
+        els.footerContractorEl.textContent = footerContractor || '';
+        els.footerContractorEl.classList.toggle('hidden', !footerContractor);
+      }
+      if (els.footerEmailRow && els.footerEmailLink) {
+        if (footerEmail && footerEmail.trim()) {
+          els.footerEmailLink.textContent = footerEmail.trim();
+          els.footerEmailLink.href = `mailto:${footerEmail.trim()}`;
+          els.footerEmailRow.classList.remove('hidden');
+        } else {
+          els.footerEmailRow.classList.add('hidden');
+        }
+      }
+      if (els.footerDisclaimerEl) els.footerDisclaimerEl.textContent = footerDisclaimer || '';
+      if (els.footerCopyrightEl) els.footerCopyrightEl.textContent = footerCopyright || '';
+
+      if (els.footerLinksList && Array.isArray(footerLinks)) {
+        els.footerLinksList.innerHTML = footerLinks.map((item) => {
+          const hasValidUrl = item.url && item.url !== '#';
+          return `
+            <li>
+              <a
+                href="${escapeHtml(item.url || '#')}"
+                ${hasValidUrl ? 'target="_blank" rel="noopener noreferrer"' : ''}
+                class="inline-flex items-center gap-1.5 hover:text-sage transition-colors"
+              >
+                <span>${escapeHtml(item.label)}</span>
+                ${hasValidUrl ? `
+                  <svg class="w-3 h-3 opacity-60" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+                  </svg>
+                ` : ''}
+              </a>
+            </li>
+          `;
+        }).join('');
+      }
+    }
+
+    // 產生封面 HTML（支援外部圖片網址 + 莫蘭迪幾何 SVG 備援）
+    function createCoverHTML(article, isDrawer = false) {
+      const style = getThemeStyle(article.primaryTag);
+      const hasCustomCover = article.coverUrl && article.coverUrl.trim().length > 0;
+      const safeTag = escapeHtml(article.primaryTag || '未分類');
+      const safeType = escapeHtml(article.type || '文獻');
+      const safeYear = escapeHtml(article.year || '');
+
+      return `
+        <div
+          class="relative w-full h-full flex flex-col justify-between p-4 overflow-hidden select-none"
+          style="background: linear-gradient(135deg, ${style.bg1} 0%, ${style.bg2} 100%); color: ${style.accent};"
+        >
+          ${hasCustomCover ? `
+            <img
+              src="${escapeHtml(article.coverUrl.trim())}"
+              alt="${escapeHtml(article.title)}"
+              class="absolute inset-0 w-full h-full object-cover"
+              onerror="this.style.display='none'"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/25 to-ink/20"></div>
+          ` : `
+            <svg class="absolute inset-0 w-full h-full opacity-90 pointer-events-none" viewBox="0 0 190 110" preserveAspectRatio="xMidYMid slice">
+              ${style.svg}
+            </svg>
+          `}
+          <div class="relative z-10 flex items-center justify-between">
+            <span class="px-2 py-0.5 text-[11px] font-medium tracking-wider rounded bg-white/15 backdrop-blur-sm text-white/95 border border-white/15">
+              ${safeTag}
+            </span>
+          </div>
+          <div class="relative z-10 flex items-end justify-between mt-auto">
+            <span class="font-serif ${isDrawer ? 'text-4xl' : 'text-3xl'} font-bold tracking-tight text-white/95 leading-none drop-shadow-sm">
+              ${safeYear}
+            </span>
+            <span class="text-[10px] tracking-widest uppercase text-white/80">${safeType}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 7. 動態渲染主題膠囊與年份下拉選單
+    // =========================================================================
+    function renderTagFilters() {
+      const uniquePrimaryTags = [...new Set(state.articles.map((a) => a.primaryTag).filter(Boolean))];
+      const filterTags = ['全部主題', ...uniquePrimaryTags];
+
+      if (!filterTags.includes(state.selectedTag)) {
+        state.selectedTag = '全部主題';
+      }
+
+      els.tagFilters.innerHTML = filterTags.map((tag) => {
+        const active = state.selectedTag === tag;
+        return `
+          <button
+            type="button"
+            data-tag="${escapeHtml(tag)}"
+            class="tag-chip shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all ${
+              active
+                ? 'bg-sage text-white border-sage shadow-sm'
+                : 'bg-paper/70 text-muted border-borderline hover:border-sage hover:text-sage'
+            }"
+          >
+            ${escapeHtml(tag)}
+          </button>
+        `;
+      }).join('');
+
+      els.tagFilters.querySelectorAll('.tag-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedTag = btn.dataset.tag;
+          renderTagFilters();
+          renderArticles();
+        });
+      });
+    }
+
+    function renderYearFilter() {
+      const years = [...new Set(state.articles.map((a) => Number(a.year)).filter((y) => !isNaN(y) && y > 0))].sort((a, b) => b - a);
+      const currentVal = state.selectedYear;
+
+      els.yearFilter.innerHTML = `
+        <option value="all">全部年份</option>
+        ${years.map((y) => `<option value="${y}">${y} 年</option>`).join('')}
+      `;
+
+      if (currentVal !== 'all' && years.includes(Number(currentVal))) {
+        els.yearFilter.value = currentVal;
+      } else {
+        state.selectedYear = 'all';
+        els.yearFilter.value = 'all';
+      }
+    }
+
+    function updateControlStyles() {
+      const activeCls = 'bg-white text-sage shadow-sm border border-borderline/60';
+      const inactiveCls = 'text-muted hover:text-ink border border-transparent';
+
+      els.listViewBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+        state.viewMode === 'list' ? activeCls : inactiveCls
+      }`;
+      els.gridViewBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+        state.viewMode === 'grid' ? activeCls : inactiveCls
+      }`;
+
+      // 計算目前有效收藏數
+      const validIds = new Set(state.articles.map((a) => a.id));
+      let count = 0;
+      state.bookmarks.forEach((id) => {
+        if (validIds.has(id)) count++;
+      });
+      els.bookmarkCount.textContent = count;
+
+      if (state.onlyBookmarked) {
+        els.bookmarkFilterBtn.classList.add('bg-sage', 'text-white', 'border-sage');
+        els.bookmarkFilterBtn.classList.remove('bg-white', 'text-ink', 'border-borderline');
+        els.bookmarkFilterIcon.setAttribute('fill', 'currentColor');
+        els.bookmarkCount.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs rounded-full bg-white/25 text-white font-medium';
+      } else {
+        els.bookmarkFilterBtn.classList.remove('bg-sage', 'text-white', 'border-sage');
+        els.bookmarkFilterBtn.classList.add('bg-white', 'text-ink', 'border-borderline');
+        els.bookmarkFilterIcon.setAttribute('fill', 'none');
+        els.bookmarkCount.className = 'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 text-xs rounded-full bg-sage-light text-sage font-medium';
+      }
+    }
+
+    // =========================================================================
+    // 8. 篩選、排序與渲染卡片
+    // =========================================================================
+    function getFilteredArticles() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return state.articles.filter((art) => {
+        if (state.onlyBookmarked && !state.bookmarks.has(art.id)) return false;
+
+        if (state.selectedTag !== '全部主題') {
+          const matchTag = art.primaryTag === state.selectedTag || (art.tags && art.tags.includes(state.selectedTag));
+          if (!matchTag) return false;
+        }
+
+        if (state.selectedYear !== 'all') {
+          if (String(art.year) !== String(state.selectedYear)) return false;
+        }
+
+        if (q) {
+          const haystack = [
+            art.title,
+            (art.authors || []).join(' '),
+            art.abstract,
+            (art.tags || []).join(' '),
+            art.primaryTag,
+            art.source,
+            String(art.year)
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      }).sort((a, b) => {
+        if (state.sortBy === 'year-desc') return (Number(b.year) || 0) - (Number(a.year) || 0);
+        if (state.sortBy === 'year-asc') return (Number(a.year) || 0) - (Number(b.year) || 0);
+        if (state.sortBy === 'title-asc') return (a.title || '').localeCompare(b.title || '', 'zh-Hant');
+        return 0;
+      });
+    }
+
+    function renderArticles() {
+      updateControlStyles();
+      const filtered = getFilteredArticles();
+      els.resultCount.textContent = `共 ${filtered.length} 篇文獻`;
+
+      if (filtered.length === 0) {
+        els.articlesContainer.innerHTML = '';
+        els.emptyState.classList.remove('hidden');
+        return;
+      }
+
+      els.emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'list') {
+        els.articlesContainer.className = 'flex flex-col gap-4';
+        els.articlesContainer.innerHTML = filtered.map((art) => {
+          const isSaved = state.bookmarks.has(art.id);
+          return `
+            <article
+              data-id="${escapeHtml(art.id)}"
+              class="article-card group bg-card border border-borderline rounded-2xl overflow-hidden shadow-soft hover:shadow-hover hover:border-sage/40 transition-all cursor-pointer flex flex-col sm:flex-row"
+            >
+              <div class="w-full sm:w-[28%] sm:min-w-[210px] h-40 sm:h-auto shrink-0">
+                ${createCoverHTML(art)}
+              </div>
+
+              <div class="flex-1 p-5 sm:p-6 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs text-muted">
+                      <span class="font-medium text-sage">${escapeHtml(art.year || '未註明年份')}</span>
+                      <span>•</span>
+                      <span>${escapeHtml(art.type)}</span>
+                    </div>
+                    <button
+                      type="button"
+                      data-bookmark="${escapeHtml(art.id)}"
+                      aria-label="${isSaved ? '移除收藏' : '加入收藏'}"
+                      class="bookmark-btn p-1.5 -mr-1.5 -mt-1 rounded-lg transition-colors ${
+                        isSaved ? 'text-taupe bg-taupe/10' : 'text-muted/60 hover:text-taupe hover:bg-paper'
+                      }"
+                    >
+                      <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  <h2 class="font-serif text-lg sm:text-[19px] font-semibold text-ink group-hover:text-sage transition-colors leading-snug line-clamp-2 mb-1.5">
+                    ${escapeHtml(art.title)}
+                  </h2>
+
+                  <p class="text-xs text-muted mb-3">
+                    <span class="text-ink/80 font-medium">${escapeHtml((art.authors || []).join('、'))}</span>
+                    ${art.source ? `<span class="mx-1.5 text-borderline">｜</span><span>${escapeHtml(art.source)}</span>` : ''}
+                  </p>
+
+                  <p class="text-sm text-muted/95 leading-relaxed line-clamp-3">
+                    ${escapeHtml(art.abstract)}
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-borderline/60">
+                  <div class="flex flex-wrap gap-1.5">
+                    ${(art.tags || []).map((t) => `
+                      <span class="px-2.5 py-0.5 text-[11px] rounded-full bg-paper text-muted border border-borderline/80">
+                        #${escapeHtml(t)}
+                      </span>
+                    `).join('')}
+                  </div>
+                  <span class="text-xs font-medium text-sage opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0">
+                    詳細內容 →
+                  </span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        els.articlesContainer.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+        els.articlesContainer.innerHTML = filtered.map((art) => {
+          const isSaved = state.bookmarks.has(art.id);
+          return `
+            <article
+              data-id="${escapeHtml(art.id)}"
+              class="article-card group bg-card border border-borderline rounded-2xl overflow-hidden shadow-soft hover:shadow-hover hover:border-sage/40 transition-all cursor-pointer flex flex-col"
+            >
+              <div class="w-full h-40 shrink-0 relative">
+                ${createCoverHTML(art)}
+                <button
+                  type="button"
+                  data-bookmark="${escapeHtml(art.id)}"
+                  aria-label="${isSaved ? '移除收藏' : '加入收藏'}"
+                  class="bookmark-btn absolute top-3 right-3 z-20 p-1.5 rounded-lg backdrop-blur-sm transition-colors ${
+                    isSaved
+                      ? 'bg-white text-taupe shadow-sm'
+                      : 'bg-white/20 text-white hover:bg-white/40'
+                  }"
+                >
+                  <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="flex-1 p-5 flex flex-col justify-between gap-3">
+                <div>
+                  <h2 class="font-serif text-[17px] font-semibold text-ink group-hover:text-sage transition-colors leading-snug line-clamp-2 mb-2">
+                    ${escapeHtml(art.title)}
+                  </h2>
+                  <p class="text-xs text-muted mb-2.5 line-clamp-1">
+                    ${escapeHtml((art.authors || []).join('、'))}
+                  </p>
+                  <p class="text-[13px] text-muted/95 leading-relaxed line-clamp-2">
+                    ${escapeHtml(art.abstract)}
+                  </p>
+                </div>
+                <div class="flex flex-wrap gap-1.5 pt-3 border-t border-borderline/60">
+                  ${(art.tags || []).slice(0, 3).map((t) => `
+                    <span class="px-2 py-0.5 text-[11px] rounded-full bg-paper text-muted border border-borderline/80">
+                      #${escapeHtml(t)}
+                    </span>
+                  `).join('')}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      els.articlesContainer.querySelectorAll('.article-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.bookmark-btn')) return;
+          openDrawer(card.dataset.id);
+        });
+      });
+
+      els.articlesContainer.querySelectorAll('.bookmark-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleBookmark(btn.dataset.bookmark);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. 收藏與側邊抽屜互動
+    // =========================================================================
+    function toggleBookmark(id) {
+      if (state.bookmarks.has(id)) {
+        state.bookmarks.delete(id);
+        showToast('已從收藏清單移除');
+      } else {
+        state.bookmarks.add(id);
+        showToast('已加入收藏清單');
+      }
+      saveBookmarks();
+      renderArticles();
+      if (state.activeArticleId === id) {
+        updateDrawerBookmarkBtn();
+      }
+    }
+
+    function updateDrawerBookmarkBtn() {
+      const isSaved = state.bookmarks.has(state.activeArticleId);
+      if (isSaved) {
+        els.drawerBookmarkBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-taupe/40 bg-taupe/10 text-sm font-medium text-taupe transition-all';
+        els.drawerBookmarkIcon.setAttribute('fill', 'currentColor');
+        els.drawerBookmarkText.textContent = '已收藏（點擊移除）';
+      } else {
+        els.drawerBookmarkBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-borderline text-sm font-medium text-ink hover:border-sage hover:text-sage transition-all';
+        els.drawerBookmarkIcon.setAttribute('fill', 'none');
+        els.drawerBookmarkText.textContent = '加入收藏';
+      }
+    }
+
+    function openDrawer(articleId) {
+      const article = state.articles.find((a) => a.id === articleId);
+      if (!article) return;
+
+      state.activeArticleId = articleId;
+      els.drawerType.textContent = article.type || '文獻';
+      els.drawerYear.textContent = article.year || '未註明年份';
+      els.drawerCover.innerHTML = createCoverHTML(article, true);
+      els.drawerTitle.textContent = article.title;
+      els.drawerAuthors.textContent = (article.authors || []).join('、') || '未註明';
+      els.drawerMetaYear.textContent = article.year ? `${article.year} 年` : '未註明年份';
+
+      // 若試算表未填寫來源，則直接隱藏「來源」列
+      const sourceText = (article.source || '').trim();
+      if (sourceText) {
+        els.drawerSource.textContent = sourceText;
+        els.drawerSourceRow.classList.remove('hidden');
+      } else {
+        els.drawerSource.textContent = '';
+        els.drawerSourceRow.classList.add('hidden');
+      }
+
+      els.drawerAbstract.textContent = article.abstract || '尚無摘要內容。';
+      els.drawerTags.innerHTML = (article.tags || []).map((t) => `
+        <span class="px-3 py-1 text-xs rounded-full bg-white text-muted border border-borderline">
+          #${escapeHtml(t)}
+        </span>
+      `).join('');
+
+      // 顯示文獻連結（純文字）並控制複製按鈕與底部下載鈕狀態
+      const pdfUrl = (article.pdfUrl || '').trim();
+      if (pdfUrl) {
+        els.pdfLinkBox.textContent = pdfUrl;
+        els.copyPdfUrlBtn.disabled = false;
+        els.drawerDownloadBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sage text-white text-sm font-medium hover:bg-sage-dark transition-all shadow-sm';
+        els.drawerDownloadText.textContent = '檢視 / 下載 PDF 全文';
+      } else {
+        els.pdfLinkBox.innerHTML = '<span class="text-muted">此篇文獻尚未提供文獻連結</span>';
+        els.copyPdfUrlBtn.disabled = true;
+        els.drawerDownloadBtn.className = 'flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-paper border border-borderline text-muted text-sm font-medium hover:text-ink transition-all';
+        els.drawerDownloadText.textContent = '尚未提供全文連結';
+      }
+
+      updateDrawerBookmarkBtn();
+
+      els.drawerBackdrop.classList.add('is-open');
+      els.drawerPanel.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDrawer() {
+      els.drawerBackdrop.classList.remove('is-open');
+      els.drawerPanel.classList.remove('is-open');
+      document.body.style.overflow = '';
+      state.activeArticleId = null;
+    }
+
+    function copyPdfUrl() {
+      const article = state.articles.find((a) => a.id === state.activeArticleId);
+      const url = article && article.pdfUrl ? article.pdfUrl.trim() : '';
+      if (!url) {
+        showToast('此篇文獻尚未提供文獻連結');
+        return;
+      }
+
+      const onCopied = () => {
+        els.copyPdfBtnText.textContent = '已複製！';
+        showToast('文獻網址已複製到剪貼簿');
+        setTimeout(() => {
+          els.copyPdfBtnText.textContent = '複製網址';
+        }, 1800);
+      };
+
+      const tempInput = document.createElement('textarea');
+      tempInput.value = url;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        onCopied();
+      } catch (_) {
+        showToast('請手動選取網址複製');
+      } finally {
+        document.body.removeChild(tempInput);
+      }
+    }
+
+    function resetFilters() {
+      state.searchQuery = '';
+      state.selectedTag = '全部主題';
+      state.selectedYear = 'all';
+      state.sortBy = 'year-desc';
+      state.onlyBookmarked = false;
+      els.searchInput.value = '';
+      els.clearSearchBtn.classList.add('hidden');
+      els.yearFilter.value = 'all';
+      els.sortSelect.value = 'year-desc';
+      renderTagFilters();
+      renderArticles();
+    }
+
+    // =========================================================================
+    // 10. 資料載入流程（優先抓取 Google 試算表 CSV，留空則啟用範例資料）
+    // =========================================================================
+    async function loadArticlesData() {
+      els.errorState.classList.add('hidden');
+      els.emptyState.classList.add('hidden');
+      els.articlesContainer.innerHTML = '';
+
+      const csvUrl = (SITE_CONFIG.sheetCsvUrl || '').trim();
+
+      if (!csvUrl) {
+        // 留空時依設定載入內建範例資料
+        state.articles = SITE_CONFIG.enableDemoFallback ? DEMO_ARTICLES : [];
+        renderTagFilters();
+        renderYearFilter();
+        renderArticles();
+        return;
+      }
+
+      // 顯示紙感骨架屏
+      els.loadingSkeleton.classList.remove('hidden');
+      els.loadingSkeleton.classList.add('flex');
+      els.resultCount.textContent = '正在同步資料...';
+
+      try {
+        const response = await fetch(csvUrl, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const csvText = await response.text();
+        state.articles = csvToArticles(csvText);
+
+        els.loadingSkeleton.classList.add('hidden');
+        els.loadingSkeleton.classList.remove('flex');
+        renderTagFilters();
+        renderYearFilter();
+        renderArticles();
+      } catch (err) {
+        console.error('載入試算表 CSV 失敗：', err);
+        els.loadingSkeleton.classList.add('hidden');
+        els.loadingSkeleton.classList.remove('flex');
+        els.resultCount.textContent = '載入失敗';
+        els.errorMessage.textContent = '無法讀取試算表資料，請確認該連結已正確「發佈到網路」為 CSV 格式，或稍後點擊重試。';
+        els.errorState.classList.remove('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 11. 綁定事件監聽器
+    // =========================================================================
+    els.searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      els.clearSearchBtn.classList.toggle('hidden', !state.searchQuery);
+      renderArticles();
+    });
+
+    els.clearSearchBtn.addEventListener('click', () => {
+      state.searchQuery = '';
+      els.searchInput.value = '';
+      els.clearSearchBtn.classList.add('hidden');
+      els.searchInput.focus();
+      renderArticles();
+    });
+
+    els.bookmarkFilterBtn.addEventListener('click', () => {
+      state.onlyBookmarked = !state.onlyBookmarked;
+      renderArticles();
+    });
+
+    els.yearFilter.addEventListener('change', (e) => {
+      state.selectedYear = e.target.value;
+      renderArticles();
+    });
+
+    els.sortSelect.addEventListener('change', (e) => {
+      state.sortBy = e.target.value;
+      renderArticles();
+    });
+
+    els.listViewBtn.addEventListener('click', () => {
+      state.viewMode = 'list';
+      renderArticles();
+    });
+
+    els.gridViewBtn.addEventListener('click', () => {
+      state.viewMode = 'grid';
+      renderArticles();
+    });
+
+    els.emptyResetBtn.addEventListener('click', resetFilters);
+    els.resetAllBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      resetFilters();
+    });
+
+    els.retryFetchBtn.addEventListener('click', loadArticlesData);
+
+    if (els.scrollToTopBtn) {
+      els.scrollToTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // 抽屜事件
+    els.closeDrawerBtn.addEventListener('click', closeDrawer);
+    els.drawerBackdrop.addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && state.activeArticleId) closeDrawer();
+    });
+
+    els.copyPdfUrlBtn.addEventListener('click', copyPdfUrl);
+
+    els.drawerBookmarkBtn.addEventListener('click', () => {
+      if (state.activeArticleId) toggleBookmark(state.activeArticleId);
+    });
+
+    els.drawerDownloadBtn.addEventListener('click', () => {
+      const article = state.articles.find((a) => a.id === state.activeArticleId);
+      if (!article) return;
+      if (article.pdfUrl && article.pdfUrl.trim()) {
+        window.open(article.pdfUrl.trim(), '_blank', 'noopener,noreferrer');
+      } else {
+        showToast('此篇文獻尚未提供全文 PDF 連結');
+      }
+    });
+
+    // 初始化網站
+    applySiteConfig();
+    loadArticlesData();
+  </script>
+</body>
+</html>
